@@ -191,10 +191,27 @@ impl JsHeaders {
     ) -> JsResult<()> {
         let object = this.inner().upcast();
         let this_arg = this_arg.unwrap_or_default();
-        for (k, v) in this.clone_inner().headers.borrow().iter() {
+        let headers = this.clone_inner().headers.clone();
+        let mut index = 0;
+        loop {
+            // Release the borrow before calling JavaScript. Read each entry on
+            // demand so mutations made by a callback are visible to iteration.
+            let header = {
+                let headers = headers.borrow();
+                headers
+                    .iter()
+                    .nth(index)
+                    .map(|(k, v)| (k.clone(), v.clone()))
+            };
+            let Some((k, v)) = header else {
+                break;
+            };
+
             let k = JsString::from(k.as_str());
-            let v = header_value_to_js_string(v);
+            let v = header_value_to_js_string(&v);
             callback.call_with_this(&this_arg, context, (v, k, object.clone()))?;
+
+            index += 1;
         }
         Ok(())
     }
