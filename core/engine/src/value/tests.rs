@@ -326,6 +326,20 @@ fn div_by_zero() {
 }
 
 #[test]
+fn div_integer32_negative_zero() {
+    run_test_actions([TestAction::assert_context(|ctx| {
+        let negative = JsValue::new(0)
+            .div(&JsValue::new(-3), ctx)
+            .expect("division should not fail");
+        let positive = JsValue::new(0)
+            .div(&JsValue::new(3), ctx)
+            .expect("division should not fail");
+        JsValue::same_value(&negative, &JsValue::new(-0.0))
+            && JsValue::same_value(&positive, &JsValue::new(0.0))
+    })]);
+}
+
+#[test]
 fn rem_by_zero() {
     run_test_actions([TestAction::assert_eq("1 % 0", f64::NAN)]);
 }

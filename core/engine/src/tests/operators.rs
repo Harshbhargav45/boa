@@ -1264,3 +1264,15 @@ fn instanceof_custom_has_instance() {
         "#}),
     ]);
 }
+
+#[test]
+fn integer32_division_negative_zero() {
+    run_test_actions([TestAction::assert(indoc! {r#"
+        const d = 0 - 3;
+        Object.is(0 / d, -0)
+            && 1 / (0 / d) === -Infinity
+            && Object.is(0 / ~2, -0)
+            && !Object.is(0 / 3, -0)
+            && 6 / d === -2
+    "#})]);
+}
