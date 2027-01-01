@@ -48,8 +48,10 @@ pub(super) fn log_typed_array(
 
     let offset = inner.byte_offset() as usize;
     let elem_size = kind.element_size() as usize;
+    // Cap the number of elements we iterate over to avoid hangs on very large typed arrays.
+    let elems_to_print = length.min(u64::from(super::array::MAX_ELEMENTS_TO_PRINT));
 
-    for i in 0..length as usize {
+    for i in 0..elems_to_print as usize {
         if i > 0 {
             f.write_str(", ")?;
         }
@@ -63,6 +65,13 @@ pub(super) fn log_typed_array(
         };
         let value: JsValue = element.into();
         super::value::log_value_to(f, &value, print_internals, false)?;
+    }
+
+    if length > elems_to_print {
+        if elems_to_print > 0 {
+            f.write_str(", ")?;
+        }
+        write!(f, "... {} more items", length - elems_to_print)?;
     }
 
     f.write_str(" ]")

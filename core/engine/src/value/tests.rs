@@ -428,6 +428,34 @@ fn display_array_string() {
 }
 
 #[test]
+fn display_typed_array_caps_elements() {
+    run_test_actions([
+        TestAction::assert_with_op("new Uint8Array(1000).fill(1)", |v, _| {
+            !v.display().to_string().contains("more items")
+        }),
+        TestAction::assert_with_op("new Uint8Array(1001).fill(1)", |v, _| {
+            let display = v.display().to_string();
+            display.starts_with("Uint8Array(1001) [ 1, 1,")
+                && display.ends_with(", ... 1 more items ]")
+        }),
+    ]);
+}
+
+#[test]
+fn display_compact_array_caps_elements() {
+    run_test_actions([
+        TestAction::assert_with_op(
+            "(function () { return arguments; })(new Array(1000))",
+            |v, _| !v.display().to_string().contains("more items"),
+        ),
+        TestAction::assert_with_op(
+            "(function () { return arguments; })(new Array(1001))",
+            |v, _| v.display().to_string().contains(", ... 1 more items ]"),
+        ),
+    ]);
+}
+
+#[test]
 fn display_boolean_object() {
     run_test_actions([TestAction::assert_with_op(
         indoc! {r#"
