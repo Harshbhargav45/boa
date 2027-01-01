@@ -501,6 +501,27 @@ fn empty_statement() {
 }
 
 #[test]
+fn tagged_template_parenthesized_this() {
+    run_test_actions([TestAction::assert(indoc! {r#"
+        const o = {
+            fn() {
+                return this === o;
+            },
+        };
+        class C {
+            #fn() {
+                return this === instance;
+            }
+            test() {
+                return (this.#fn)`hi`;
+            }
+        }
+        const instance = new C();
+        (o.fn)`hi` && ((o.fn))`hi` && (o["fn"])`hi` && instance.test()
+    "#})]);
+}
+
+#[test]
 fn tagged_template() {
     run_test_actions([
         TestAction::run_harness(),

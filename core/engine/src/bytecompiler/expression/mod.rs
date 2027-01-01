@@ -249,7 +249,7 @@ impl ByteCompiler<'_> {
                 let this = self.register_allocator.alloc();
                 let function = self.register_allocator.alloc();
 
-                match template.tag() {
+                match template.tag().flatten() {
                     Expression::PropertyAccess(PropertyAccess::Simple(access)) => {
                         self.compile_expr(access.target(), &this);
                         match access.field() {
